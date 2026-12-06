@@ -15,6 +15,12 @@
       "cid": "bafyreic3dimqiy5hpmwwwesm7dws6drh2nmvjiiqgrdkc6uqpnhgfcw2ei",
       "text": "{\"lexicon\":1,\"id\":\"cafe.thunderbird.tile.like\",\"defs\":{\"main\":{\"type\":\"record\",\"description\":\"A heart: liking something in the tile family. Shown as hearts in Raku. Usually on a tile post (cafe.thunderbird.tile.post); possibly on a tile (ing.dasl.masl). Readers ignore subjects they don't show. Deleting the record takes the heart back.\",\"key\":\"tid\",\"record\":{\"type\":\"object\",\"required\":[\"subject\",\"createdAt\"],\"properties\":{\"subject\":{\"type\":\"ref\",\"ref\":\"com.atproto.repo.strongRef\",\"description\":\"What is hearted (usually a cafe.thunderbird.tile.post record) and its exact version.\"},\"createdAt\":{\"type\":\"string\",\"format\":\"datetime\"}}}}}}",
       "publishedAt": "2026-11-11T17:40:54.612Z"
+    },
+    "cafe.thunderbird.tile.comment": {
+      "uri": "at://did:plc:6vxjigxrqizmbo56gojxico3/com.atproto.lexicon.schema/cafe.thunderbird.tile.comment",
+      "cid": "bafyreiewldksikmn6yxxjsdpnw6owf66aock4ng3nimms4oc6hywwg5fuu",
+      "text": "{\"lexicon\":1,\"id\":\"cafe.thunderbird.tile.comment\",\"defs\":{\"main\":{\"type\":\"record\",\"description\":\"A comment on something in the tile family, shown under the post in Raku. Usually on a tile post (cafe.thunderbird.tile.post). Readers ignore subjects they don't show. Plain text. Deleting the record takes the comment back.\",\"key\":\"tid\",\"record\":{\"type\":\"object\",\"required\":[\"subject\",\"text\",\"createdAt\"],\"properties\":{\"subject\":{\"type\":\"ref\",\"ref\":\"com.atproto.repo.strongRef\",\"description\":\"What is commented on (usually a cafe.thunderbird.tile.post record) and its exact version.\"},\"text\":{\"type\":\"string\",\"maxGraphemes\":300,\"maxLength\":3000},\"langs\":{\"type\":\"array\",\"maxLength\":3,\"items\":{\"type\":\"string\",\"format\":\"language\"}},\"createdAt\":{\"type\":\"string\",\"format\":\"datetime\"}}}}}}",
+      "publishedAt": "2026-12-06T06:35:08.462Z"
     }
   }
 }

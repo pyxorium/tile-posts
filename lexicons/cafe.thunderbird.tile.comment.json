@@ -1,0 +1,21 @@
+{
+  "lexicon": 1,
+  "id": "cafe.thunderbird.tile.comment",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A comment on something in the tile family, shown under the post in Raku. Usually on a tile post (cafe.thunderbird.tile.post). Readers ignore subjects they don't show. Plain text. Deleting the record takes the comment back.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["subject", "text", "createdAt"],
+        "properties": {
+          "subject": { "type": "ref", "ref": "com.atproto.repo.strongRef", "description": "What is commented on (usually a cafe.thunderbird.tile.post record) and its exact version." },
+          "text": { "type": "string", "maxGraphemes": 300, "maxLength": 3000 },
+          "langs": { "type": "array", "maxLength": 3, "items": { "type": "string", "format": "language" } },
+          "createdAt": { "type": "string", "format": "datetime" }
+        }
+      }
+    }
+  }
+}

@@ -52,9 +52,9 @@ Tracks; readers that don't know `record` show Tracks' card, which explains what 
 }
 ```
 
-Anyone can write one, with any tool. Later pieces of the family (comments, follows) will join under the same
+Anyone can write one, with any tool. Later pieces of the family (follows) will join under the same
 `cafe.thunderbird.tile.` prefix; new fields on a post will all be optional. Raku's sign-in permission ("Raku",
-`cafe.thunderbird.authRaku`, in the Raku repo) covers writing posts and hearts.
+`cafe.thunderbird.authRaku`, in the Raku repo) covers writing posts, hearts and comments.
 
 ## The record: `cafe.thunderbird.tile.like` (a heart)
 
@@ -75,6 +75,34 @@ Deleting the record takes the heart back.
     "cid": "bafyrei…"
   },
   "createdAt": "2026-11-11T16:00:00.000Z"
+}
+```
+
+## The record: `cafe.thunderbird.tile.comment` (a comment)
+
+`lexicons/cafe.thunderbird.tile.comment.json` (Dec 2026). A comment in the commenting account's own repo; record keys
+are TIDs. Raku shows them under a tile post's page, oldest first, as a flat list (no replies yet), plain text.
+Deleting the record takes the comment back; only its writer can.
+
+| Field | | |
+|---|---|---|
+| `subject` | required | what is commented on, as a strongRef (`uri`, `cid`): usually a `cafe.thunderbird.tile.post`. Readers ignore subjects they don't show |
+| `text` | required | up to 300 characters (graphemes), plain text, as a post's text |
+| `createdAt` | required | when it was written |
+| `langs` | optional | up to three language tags |
+
+Fields may be added later, all optional (a `parent` for replies, a tile, links).
+
+```json
+{
+  "$type": "cafe.thunderbird.tile.comment",
+  "subject": {
+    "uri": "at://did:plc:6vxjigxrqizmbo56gojxico3/cafe.thunderbird.tile.post/3m…",
+    "cid": "bafyrei…"
+  },
+  "text": "The walk through the forest at dusk is lovely.",
+  "langs": ["en"],
+  "createdAt": "2026-12-06T16:00:00.000Z"
 }
 ```
 

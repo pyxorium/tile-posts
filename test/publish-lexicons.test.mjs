@@ -6,8 +6,8 @@ import { runPublish, readLexicons, ACCOUNT, SCHEMA, PUBLISHED_FILE } from '../sc
 
 const PDS = 'https://fibercap.us-west.host.bsky.network';
 
-test('the lexicons: cafe.thunderbird.tile.like and .post, nothing else', () => {
-  assert.deepEqual(readLexicons().map((l) => l.id), ['cafe.thunderbird.tile.like', 'cafe.thunderbird.tile.post']);
+test('the lexicons: cafe.thunderbird.tile.comment, .like and .post, nothing else', () => {
+  assert.deepEqual(readLexicons().map((l) => l.id), ['cafe.thunderbird.tile.comment', 'cafe.thunderbird.tile.like', 'cafe.thunderbird.tile.post']);
 });
 
 test('the lexicon: cafe.thunderbird.tile.post as the plan has it', () => {
@@ -47,6 +47,26 @@ test('the lexicon: cafe.thunderbird.tile.like, a heart in Bluesky\'s like shape'
   for (const word of ['cafe.thunderbird.tile.post', 'ing.dasl.masl']) assert.ok(m.description.includes(word), word);
 });
 
+// A comment (claude/raku-comments-plan.md, CM1 to CM3): its own record; subject a strongRef, plain text of 300, createdAt; optional langs.
+test('the lexicon: cafe.thunderbird.tile.comment, a flat comment on a tile post', () => {
+  const l = readLexicons().find((x) => x.id === 'cafe.thunderbird.tile.comment');
+  const m = l.defs.main;
+  assert.equal(m.type, 'record');
+  assert.equal(m.key, 'tid');
+  assert.deepEqual(m.record.required, ['subject', 'text', 'createdAt']);
+  const p = m.record.properties;
+  assert.deepEqual(Object.keys(p).sort(), ['createdAt', 'langs', 'subject', 'text']);
+  assert.deepEqual(p.subject, { type: 'ref', ref: 'com.atproto.repo.strongRef', description: p.subject.description });
+  assert.deepEqual([p.text.type, p.text.maxGraphemes, p.text.maxLength], ['string', 300, 3000]);
+  // the same limits as a post's text and langs
+  const post = readLexicons().find((x) => x.id === 'cafe.thunderbird.tile.post').defs.main.record.properties;
+  assert.deepEqual(p.text, post.text);
+  assert.deepEqual(p.langs, post.langs);
+  assert.equal(p.createdAt.format, 'datetime');
+  assert.ok(m.description.includes('cafe.thunderbird.tile.post'));
+  assert.match(m.description, /Deleting the record takes the comment back/);
+});
+
 function server({ password = 'abcd-efgh-ijkl-mnop', sessionDid = ACCOUNT, mangle = false } = {}) {
   const repo = new Map();
   const calls = [];
@@ -82,7 +102,7 @@ test('a dry run shows what would be published and writes nothing', async () => {
   let wrote = false;
   const r = await runPublish({ fetchImpl: s.fetchImpl, log: quiet, dryRun: true, env: {}, readPublished: () => ({}), writePublished: () => { wrote = true; },
     ask: () => assert.fail('no questions in a dry run'), askHidden: () => assert.fail('no password in a dry run') });
-  assert.deepEqual(r.due, ['cafe.thunderbird.tile.like', 'cafe.thunderbird.tile.post']);
+  assert.deepEqual(r.due, ['cafe.thunderbird.tile.comment', 'cafe.thunderbird.tile.like', 'cafe.thunderbird.tile.post']);
   assert.equal(wrote, false);
   assert.ok(!s.calls.some((c) => c.method === 'POST'));
 });
@@ -95,8 +115,8 @@ test('publishing: the password from $env:BSKY_APP_PASSWORD, one record keyed by 
     writePublished: (o) => { saved = o; }, ask: async () => 'y', askHidden: () => assert.fail('the password came from the environment'), now: () => '2026-11-08T12:00:00.000Z' });
   assert.equal(r.changed, true);
   const puts = s.calls.filter((c) => c.path.endsWith('putRecord'));
-  assert.deepEqual(puts.map((c) => c.body.rkey), ['cafe.thunderbird.tile.like', 'cafe.thunderbird.tile.post']);
-  const put = puts[1];
+  assert.deepEqual(puts.map((c) => c.body.rkey), ['cafe.thunderbird.tile.comment', 'cafe.thunderbird.tile.like', 'cafe.thunderbird.tile.post']);
+  const put = puts[2];
   assert.equal(put.body.collection, SCHEMA);
   assert.equal(put.body.repo, ACCOUNT);
   assert.equal(put.body.record.$type, SCHEMA);
@@ -124,12 +144,21 @@ test('the committed published.json matches the lexicons on disk: nothing due (pu
   assert.deepEqual(r.due, [], 'a lexicon changed or was added since it was last published: publish it, then commit published.json');
 });
 
-test('a published.json from before hearts (the post only): only the heart is published', async () => {
+test('a published.json from before hearts (the post only): only the heart and the comment are published', async () => {
   const committed = JSON.parse(readFileSync(PUBLISHED_FILE, 'utf8'));
   const before = structuredClone(committed);
   delete before.lexicons['cafe.thunderbird.tile.like'];
+  delete before.lexicons['cafe.thunderbird.tile.comment'];
   const r = await runPublish({ fetchImpl: server().fetchImpl, log: quiet, dryRun: true, env: {}, readPublished: () => before, ask: quiet, askHidden: quiet });
-  assert.deepEqual(r.due, ['cafe.thunderbird.tile.like']);
+  assert.deepEqual(r.due, ['cafe.thunderbird.tile.comment', 'cafe.thunderbird.tile.like']);
+});
+
+test('a published.json from before comments (the post and the heart): only the comment is published', async () => {
+  const committed = JSON.parse(readFileSync(PUBLISHED_FILE, 'utf8'));
+  const before = structuredClone(committed);
+  delete before.lexicons['cafe.thunderbird.tile.comment'];
+  const r = await runPublish({ fetchImpl: server().fetchImpl, log: quiet, dryRun: true, env: {}, readPublished: () => before, ask: quiet, askHidden: quiet });
+  assert.deepEqual(r.due, ['cafe.thunderbird.tile.comment']);
 });
 
 test('the password asked for (hidden) when the environment has none; "no" stops before writing', async () => {
